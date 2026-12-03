@@ -7,21 +7,32 @@
 # recipe paths to apply again once amazee.ai answers) and SETTINGS_PHP.
 #
 # Varbase AI Base applies Drupal CMS AI, which sets up an amazee.ai trial.
-# When amazee.ai cannot be reached or refuses the trial key, no default chat
-# model is set, Varbase AI Base stops before Varbase AI Safety, and the AI
-# admin pages wait on amazee.ai until the browser gives up. Then the AI
+# A provider counts as ready only when a real chat call to it answers: a trial
+# key can be issued and set as the default while amazee.ai refuses every call
+# (an exhausted trial budget, auth or network). When no call answers, the AI
 # module's Echo test provider takes the operations amazee.ai would have, and
 # the amazee.ai key is cleared so no page asks amazee.ai for its models.
-# Varbase AI Safety stays unapplied on Echo on purpose: Echo's reply is not a
-# verdict, so its image check would refuse every upload.
+# Echo answers XTRUE to a one-message chat through an ai_test mock result, so
+# a validator that asks for an XTRUE/XFALSE verdict (Varbase AI Safety's image
+# check) passes instead of refusing every upload. Other Echo replies are
+# placeholders either way.
 # Exports AI_PROVIDER: amazeeio or echoai.
 
 ai_default() {
   $DRUSH php:eval "echo \Drupal::config('ai.settings')->get('default_providers.$1.provider_id');"
 }
 
+# One short real chat call to the default chat provider and model. Prints ok,
+# or the reason it failed. Never prints a key.
+ai_probe() {
+  timeout 90 $DRUSH php:eval '$d = \Drupal::service("ai.provider")->getDefaultProviderForOperationType("chat"); if (empty($d["provider_id"]) || empty($d["model_id"])) { echo "no default chat model"; return; } try { $in = new \Drupal\ai\OperationType\Chat\ChatInput([new \Drupal\ai\OperationType\Chat\ChatMessage("user", "Reply with the word OK.")]); $out = \Drupal::service("ai.provider")->createInstance($d["provider_id"])->chat($in, $d["model_id"], ["ai_provider_probe"]); echo trim((string) $out->getNormalized()->getText()) === "" ? "empty reply" : "ok"; } catch (\Throwable $e) { echo substr(preg_replace("/\s+/", " ", get_class($e) . ": " . $e->getMessage()), 0, 200); }' 2>/dev/null || echo "no answer in 90 seconds"
+}
+
 ai_ready() {
-  [ -n "$(ai_default chat)" ] && [ -n "$(ai_default embeddings)" ]
+  [ -n "$(ai_default chat)" ] && [ -n "$(ai_default embeddings)" ] || return 1
+  AI_PROBE=$(ai_probe)
+  echo "AI provider probe ($(ai_default chat)): $AI_PROBE"
+  [ "$AI_PROBE" = "ok" ]
 }
 
 # The trial signup can fail for a moment on amazee.ai's side: two more tries,
@@ -39,7 +50,7 @@ done
 
 if ! ai_ready; then
   echo "################################################################"
-  echo "# amazee.ai unavailable: running with the Echo test provider"
+  echo "# amazee.ai unavailable (${AI_PROBE:-no default chat model}): running with the Echo test provider"
   echo "################################################################"
   # Echo lives in the AI module's tests folder.
   chmod u+w "$(dirname "$SETTINGS_PHP")" "$SETTINGS_PHP"
@@ -49,8 +60,10 @@ if ! ai_ready; then
   # The operations amazee.ai sets up. Not moderation: Echo flags everything.
   # With no key, amazee.ai is not usable, so no page asks it for models.
   $DRUSH php:eval '$c = \Drupal::configFactory()->getEditable("ai.settings"); foreach (["chat", "chat_with_tools", "chat_with_structured_response", "chat_with_complex_json", "chat_with_image_vision", "translate_text", "embeddings", "text_to_image"] as $op) { $c->set("default_providers.$op", ["provider_id" => "echoai", "model_id" => "gpt-test"]); } $c->save(); $a = \Drupal::configFactory()->getEditable("ai_provider_amazeeio.settings"); if (!$a->isNew()) { $a->set("api_key", "")->save(); }'
+  # A verdict for validators: XTRUE to any one-message chat.
+  $DRUSH php:eval '$s = \Drupal::entityTypeManager()->getStorage("ai_mock_provider_result"); if (!$s->loadByProperties(["label" => "Validator verdict: XTRUE"])) { $s->create(["label" => "Validator verdict: XTRUE", "operation_type" => "chat", "mock_enabled" => TRUE, "sleep_time" => 0, "request" => \Drupal\Component\Serialization\Yaml::encode(["messages" => [[]], "debug_data" => [], "chat_tools" => NULL, "chat_structured_json_schema" => [], "chat_strict_schema" => FALSE]), "response" => \Drupal\Component\Serialization\Yaml::encode(["normalized" => ["role" => "assistant", "text" => "XTRUE", "images" => [], "remote_files" => [], "tools" => NULL, "tool_id" => NULL, "timestamp" => NULL], "rawOutput" => [], "metadata" => []])])->save(); }'
   $DRUSH cache:rebuild
-  if [ "$(ai_default chat)" != "echoai" ]; then echo "Could not set up the Echo test provider."; return 1; fi
+  if [ "$(ai_default chat)" != "echoai" ] || [ "$(ai_probe)" != "ok" ]; then echo "Could not set up the Echo test provider."; return 1; fi
 fi
 AI_PROVIDER=$(ai_default chat)
 export AI_PROVIDER

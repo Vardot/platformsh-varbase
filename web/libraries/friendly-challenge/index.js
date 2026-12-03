@@ -205,6 +205,14 @@ function getPuzzleSolverInputs(puzzleBuffer, numPuzzles) {
     return startingPoints;
 }
 
+class UserFacingError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = "UserFacingError";
+        // no underlying error; this is for API compatibility only
+        this.rawError = this;
+    }
+}
 function decodeBase64Puzzle(base64Puzzle) {
     const parts = base64Puzzle.split(".");
     const puzzle = parts[1];
@@ -222,7 +230,7 @@ async function getPuzzle(urlsSeparatedByComma, siteKey, lang) {
     const urls = urlsSeparatedByComma.split(",");
     for (let i = 0; i < urls.length; i++) {
         try {
-            const response = await fetchAndRetryWithBackoff(urls[i] + "?sitekey=" + siteKey, { headers: [["x-frc-client", "js-0.9.18"]], mode: "cors" }, 2);
+            const response = await fetchAndRetryWithBackoff(urls[i] + "?sitekey=" + siteKey, { headers: [["x-frc-client", "js-0.9.20"]], mode: "cors" }, 2);
             if (response.ok) {
                 const json = await response.json();
                 return json.data.puzzle;
@@ -236,7 +244,10 @@ async function getPuzzle(urlsSeparatedByComma, siteKey, lang) {
                     /* Do nothing, the error is not valid JSON */
                 }
                 if (json && json.errors && json.errors[0] === "endpoint_not_enabled") {
-                    throw Error(`Endpoint not allowed (${response.status})`);
+                    throw new UserFacingError(`Endpoint not allowed (${response.status})`);
+                }
+                if (json && json.errors && json.errors[0] === "account_usage_limit_reached") {
+                    throw new UserFacingError("Usage limit reached");
                 }
                 if (i === urls.length - 1) {
                     throw Error(`Response status ${response.status} ${response.statusText} ${json ? json.errors : ""}`);
@@ -244,6 +255,8 @@ async function getPuzzle(urlsSeparatedByComma, siteKey, lang) {
             }
         }
         catch (e) {
+            if (e instanceof UserFacingError)
+                throw e;
             console.error("[FRC Fetch]:", e);
             const err = new Error(`${lang.text_fetch_error} <a class="frc-err-url" href="${urls[i]}">${urls[i]}</a>`);
             err.rawError = e;
