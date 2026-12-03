@@ -30454,16 +30454,16 @@
         },
         {
             "name": "vardot/varbase-patches",
-            "version": "11.0.64",
+            "version": "11.0.65",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Vardot/varbase-patches.git",
-                "reference": "d6c527c6c3d830f1c067cf2e7ff8941288627207"
+                "reference": "f832a66fb6b93008097aa920ff6d2334f7a09e1b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Vardot/varbase-patches/zipball/d6c527c6c3d830f1c067cf2e7ff8941288627207",
-                "reference": "d6c527c6c3d830f1c067cf2e7ff8941288627207",
+                "url": "https://api.github.com/repos/Vardot/varbase-patches/zipball/f832a66fb6b93008097aa920ff6d2334f7a09e1b",
+                "reference": "f832a66fb6b93008097aa920ff6d2334f7a09e1b",
                 "shasum": ""
             },
             "require": {
@@ -30631,10 +30631,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Vardot/varbase-patches/issues",
-                "source": "https://github.com/Vardot/varbase-patches/tree/11.0.64"
+                "source": "https://github.com/Vardot/varbase-patches/tree/11.0.65"
             },
-            "time": "2026-12-02T19:12:42+00:00",
-            "published-time": "2026-12-02T19:21:09+00:00"
+            "time": "2026-12-03T12:28:37+00:00",
+            "published-time": "2026-12-03T12:29:53+00:00"
         },
         {
             "name": "webmozart/assert",
