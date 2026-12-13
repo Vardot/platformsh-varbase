@@ -25,17 +25,17 @@
   "require": {
     "composer/installers": "^2.3",
     "cweagans/composer-patches": "^2.0",
-    "drupal/core": "~11.4.0",
-    "drupal/core-composer-scaffold": "~11.4",
-    "drupal/core-project-message": "~11.4",
-    "drupal/core-recommended": "~11.4",
-    "drupal/core-vendor-hardening": "~11.4",
+    "drupal/core": "~11.5.0",
+    "drupal/core-composer-scaffold": "~11.5.0",
+    "drupal/core-project-message": "~11.5.0",
+    "drupal/core-recommended": "~11.5.0",
+    "drupal/core-vendor-hardening": "~11.5.0",
     "drupal/gleap-gleap": "^1",
     "drupal/redis": "^1",
     "drush/drush": "^13",
     "platformsh/config-reader": "^3",
     "vardot/varbase": "~11.0.0",
-    "vardot/varbase-patches": "^11.0"
+    "vardot/varbase-patches": "~11.0.0"
   },
   "conflict": {
     "drupal/drupal": "*"

@@ -1,12 +1,12 @@
 {
-    "_hash": "dfaf357caebf52a3665c0249be1798400033e57480c998372c927162a8db5451",
+    "_hash": "7fed087aca54bfb5fb159402b9a41a47298a468034a49cc25313705be33b6167",
     "patches": {
         "drupal/core": [
             {
                 "package": "drupal/core",
                 "description": "Issue #3080606: Reorder Layout Builder sections",
-                "url": "https://raw.githubusercontent.com/Vardot/drupal-core-patches/refs/heads/patches/drupal-core--2025-12-20--3080606--mr-4075.patch",
-                "sha256": "f742485b884bada9917af02af05462c666e50a56753acad6e64adb02cb0f2251",
+                "url": "https://raw.githubusercontent.com/Vardot/drupal-core-patches/refs/heads/patches/drupal-core--2026-12-12--3080606--mr-4075.patch",
+                "sha256": "d39e22c82cf244f26d151b7518863a9a6344243458564deda16a7c8a2783434b",
                 "depth": 2,
                 "extra": {
                     "provenance": "dependency:drupal/core"
@@ -204,6 +204,16 @@
             },
             {
                 "package": "drupal/core",
+                "description": "Issue #3646074: [regression] Enabling a module can fail with \"The database connection is not serializable\" since the old container is reset on rebuild",
+                "url": "https://raw.githubusercontent.com/Vardot/drupal-core-patches/refs/heads/patches/drupal-core--2026-12-13--3646074--mr-18276.patch",
+                "sha256": "5145df372c37a2e2b3329688146e06ac160030f902a0b4459a1fa8329e8b8853",
+                "depth": 2,
+                "extra": {
+                    "provenance": "dependency:drupal/core"
+                }
+            },
+            {
+                "package": "drupal/core",
                 "description": "Issue #3101231: Fix multilingual site's layout edit context issue with TypeError: Argument 1 passed to UrlHelper::buildQuery() must be of the type array, null given",
                 "url": "https://raw.githubusercontent.com/Vardot/drupal-core-patches/refs/heads/patches/drupal-core--2026-07-02--3101231--drupal-11-4.patch",
                 "sha256": "5a43750ca57fef61a3bdcfff55c3ccdc6e01633cc8e691fd8ce217d7d3959acb",
@@ -329,16 +339,6 @@
                 "extra": {
                     "provenance": "dependency:drupal/canvas"
                 }
-            },
-            {
-                "package": "drupal/canvas",
-                "description": "fix: #3553957 Unable to use Ajax submission for a Webform block inside another component's slot (with #3591989 Do not swallow BrokenPostRequestException; combines MR !701 and MR !1558, drop once both land)",
-                "url": "https://raw.githubusercontent.com/vardot/varbase-patches/refs/heads/patches/canvas--2026-11-10--3553957--3591989.patch",
-                "sha256": "40a14aef6dfd8dbfa654aa2dd49ab1f7bee5c676b69a93d20f15cc4bfa308897",
-                "depth": 1,
-                "extra": {
-                    "provenance": "dependency:drupal/canvas"
-                }
             }
         ],
         "drupal/coffee": [
@@ -389,18 +389,6 @@
                 }
             }
         ],
-        "drupal/webform": [
-            {
-                "package": "drupal/webform",
-                "description": "fix: #3590360 Make tests pass on PHP 8.5",
-                "url": "https://raw.githubusercontent.com/vardot/varbase-patches/refs/heads/patches/webform--2026-11-18--3590360--commit-34bfb9cc.patch",
-                "sha256": "fe454b70054637f90542c9933cfd623cd00ec30b794d72cf46eb88bbf4cb8f18",
-                "depth": 1,
-                "extra": {
-                    "provenance": "dependency:drupal/webform"
-                }
-            }
-        ],
         "drupal/redirect": [
             {
                 "package": "drupal/redirect",
@@ -425,6 +413,18 @@
                 }
             }
         ],
+        "drupal/storybook": [
+            {
+                "package": "drupal/storybook",
+                "description": "Issue #3609650: PHP Fatal error: getCssAssets() missing $with_dependencies param",
+                "url": "https://raw.githubusercontent.com/vardot/varbase-patches/refs/heads/patches/storybook--2026-12-13--3609650--mr-30.patch",
+                "sha256": "e6758a7e575c46de32ead1f66bff6dbec4c34c6ef62c7a83d79cc2ab45e00fc4",
+                "depth": 1,
+                "extra": {
+                    "provenance": "dependency:drupal/storybook"
+                }
+            }
+        ],
         "drupal/dropzonejs": [
             {
                 "package": "drupal/dropzonejs",
@@ -434,18 +434,6 @@
                 "depth": 1,
                 "extra": {
                     "provenance": "dependency:drupal/dropzonejs"
-                }
-            }
-        ],
-        "drupal/easy_email": [
-            {
-                "package": "drupal/easy_email",
-                "description": "fix: #3611615 Non-canonical cast (boolean) in EmailAttachmentEvaluator is deprecated in PHP 8.4",
-                "url": "https://raw.githubusercontent.com/vardot/varbase-patches/refs/heads/patches/easy_email--2026-11-18--3611615--mr-69.patch",
-                "sha256": "01db091f807fe921f53faf5ea31c8b86b720c70557e161876681b013418648a2",
-                "depth": 1,
-                "extra": {
-                    "provenance": "dependency:drupal/easy_email"
                 }
             }
         ],
@@ -607,7 +595,7 @@
             {
                 "package": "drupal/password_policy",
                 "description": "fix: #3516906 PHP 8.4 nullable types must be explicit",
-                "url": "https://git.drupalcode.org/project/password_policy/-/commit/999abf8501fd2878dc40b0b4db81315fed60cc03.diff",
+                "url": "https://raw.githubusercontent.com/vardot/varbase-patches/refs/heads/patches/password_policy--2026-12-13--3516906--commit-999abf85.patch",
                 "sha256": "2c0651f6b79958625949e21fa096a3b3392a49db6f53c4fe95593a607b280363",
                 "depth": 1,
                 "extra": {
